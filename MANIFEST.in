@@ -1,0 +1,40 @@
+include README.md SECURITY.md CONTRIBUTING.md LICENSE
+include docs/specification.md docs/implementation-plan.md
+include docs/data-plane-specification.md docs/data-plane-plan.md
+include docs/authority-specification.md docs/authority-plan.md
+include docs/authority-store-specification.md docs/authority-store-plan.md
+recursive-include examples *.json
+recursive-include tests *.py
+include docs/guard-specification.md docs/guard-plan.md
+
+include docs/capture-specification.md docs/capture-plan.md
+include src/trasporto/schemas/capture-common.schema.json
+include src/trasporto/schemas/capture-plan.schema.json
+include src/trasporto/schemas/capture-policy.schema.json
+include src/trasporto/schemas/capture-profile.schema.json
+include src/trasporto/schemas/capture-set.schema.json
+include src/trasporto/schemas/coverage-report.schema.json
+include src/trasporto/schemas/layer-manifest.schema.json
+include src/trasporto/schemas/native-generation.schema.json
+include src/trasporto/schemas/native-verification.schema.json
+include src/trasporto/schemas/quarantine-projection-verification.schema.json
+include src/trasporto/schemas/quarantine-projection.schema.json
+include src/trasporto/schemas/quarantine-target-proof.schema.json
+include src/trasporto/schemas/source-inventory.schema.json
+
+include docs/restore-specification.md docs/restore-plan.md
+include src/trasporto/schemas/git-readback.schema.json
+include src/trasporto/schemas/git-restore.schema.json
+include src/trasporto/schemas/peak-space.schema.json
+include src/trasporto/schemas/projection-context.schema.json
+include src/trasporto/schemas/restore-common.schema.json
+include src/trasporto/schemas/restore-input.schema.json
+include src/trasporto/schemas/restore-plan.schema.json
+include src/trasporto/schemas/restore-policy.schema.json
+include src/trasporto/schemas/restore-receipt.schema.json
+include src/trasporto/schemas/transfer-set.schema.json
+
+include docs/relocation-environment-materialization-specification.md docs/relocation-implementation-plan.md
+include src/trasporto/schemas/s06-common.schema.json
+include docs/compatibility.md docs/operator-guide.md
+include docs/requirements-coverage.md docs/release-guide.md

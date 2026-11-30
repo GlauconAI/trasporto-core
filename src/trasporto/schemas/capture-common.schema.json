@@ -1,0 +1,2318 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/trasporto/capture-common.schema.json",
+  "title": "S04 candidate schema contracts; cross-document semantic rules are normative in capture-specification.md",
+  "$defs": {
+    "Interval": {
+      "type": "object",
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d{1,6})?\\+00:00$"
+        },
+        "end": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d{1,6})?\\+00:00$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "File": {
+      "type": "object",
+      "required": [
+        "path",
+        "bytes",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "Exact POSIX safe-relative path; runtime rejects dot segments, backslashes, NUL and portable aliases."
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Key": {
+      "type": "object",
+      "required": [
+        "root_id",
+        "path"
+      ],
+      "properties": {
+        "root_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "Exact POSIX safe-relative path; runtime rejects dot segments, backslashes, NUL and portable aliases."
+        }
+      },
+      "additionalProperties": false
+    },
+    "Binding": {
+      "type": "object",
+      "required": [
+        "namespace",
+        "migration_id",
+        "operation_id",
+        "generation_id",
+        "approved_plan_digest",
+        "epoch",
+        "checkpoint_digest",
+        "packet",
+        "freeze",
+        "source_identity_digest",
+        "target_identity_digest"
+      ],
+      "properties": {
+        "namespace": {
+          "const": "migration"
+        },
+        "migration_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "operation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "generation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "approved_plan_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "checkpoint_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "packet": {
+          "type": "object",
+          "required": [
+            "canonical_path",
+            "sha256"
+          ],
+          "properties": {
+            "canonical_path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "description": "Operator-supplied canonical absolute POSIX path; runtime safe_path/physical identity required; no literal default."
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "freeze": {
+          "type": "object",
+          "required": [
+            "watermark",
+            "policy_digest",
+            "provenance_digest"
+          ],
+          "properties": {
+            "watermark": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "policy_digest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "provenance_digest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "source_identity_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "target_identity_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Checks": {
+      "type": "object",
+      "required": [
+        "integrity_ok",
+        "foreign_keys_empty",
+        "schema_ok",
+        "owner_binding_ok",
+        "content_readback_ok"
+      ],
+      "properties": {
+        "integrity_ok": {
+          "const": true
+        },
+        "foreign_keys_empty": {
+          "const": true
+        },
+        "schema_ok": {
+          "const": true
+        },
+        "owner_binding_ok": {
+          "const": true
+        },
+        "content_readback_ok": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "Table": {
+      "type": "object",
+      "required": [
+        "name",
+        "rows",
+        "typed_rows_digest"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "typed_rows_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Readback": {
+      "type": "object",
+      "required": [
+        "scope",
+        "schema_digest",
+        "tables",
+        "checks"
+      ],
+      "properties": {
+        "scope": {
+          "enum": [
+            "official-owner-schema-and-declared-probes",
+            "quarantine-schema2-all-rows"
+          ]
+        },
+        "schema_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "tables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Table"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "checks": {
+          "$ref": "#/$defs/Checks"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Root": {
+      "type": "object",
+      "required": [
+        "id",
+        "source_path",
+        "identity_receipt_digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "source_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "Operator-supplied canonical absolute POSIX path; runtime safe_path/physical identity required; no literal default."
+        },
+        "identity_receipt_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "InventoryEntry": {
+      "type": "object",
+      "required": [
+        "key",
+        "kind",
+        "bytes",
+        "mode",
+        "identity_digest",
+        "nlink",
+        "database_id",
+        "link_payload_digest",
+        "disposition",
+        "required",
+        "policy_rule_id"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/Key"
+        },
+        "kind": {
+          "enum": [
+            "file",
+            "directory",
+            "symlink"
+          ]
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "mode": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 511
+        },
+        "identity_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "nlink": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "database_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "link_payload_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "disposition": {
+          "enum": [
+            "non-db-base",
+            "native-db",
+            "git-base",
+            "delta",
+            "external",
+            "rebuild",
+            "reauth",
+            "discard"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "policy_rule_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Database": {
+      "type": "object",
+      "required": [
+        "database_id",
+        "key",
+        "database_type",
+        "agent_id",
+        "provider_id",
+        "schema_contract_digest",
+        "required"
+      ],
+      "properties": {
+        "database_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "key": {
+          "$ref": "#/$defs/Key"
+        },
+        "database_type": {
+          "enum": [
+            "global",
+            "agent",
+            "quarantine-schema2"
+          ]
+        },
+        "agent_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider_id": {
+          "enum": [
+            "official-openclaw-v1",
+            "trasporto-quarantine-sqlite-v1"
+          ]
+        },
+        "schema_contract_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Inventory": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding",
+        "observed",
+        "roots",
+        "entries",
+        "databases",
+        "directory_metadata_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-source-inventory-v2"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "observed": {
+          "$ref": "#/$defs/Interval"
+        },
+        "roots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Root"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InventoryEntry"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "databases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Database"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "directory_metadata_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Capability": {
+      "type": "object",
+      "required": [
+        "provider_id",
+        "status",
+        "backend_code_sha256",
+        "capability_receipt",
+        "release",
+        "package_compatibility_receipt",
+        "allowed_actions",
+        "environment_digest",
+        "platform_contract_digest",
+        "observed",
+        "expires_at",
+        "approved_amendment_digest"
+      ],
+      "properties": {
+        "provider_id": {
+          "enum": [
+            "official-openclaw-v1",
+            "trasporto-quarantine-sqlite-v1"
+          ]
+        },
+        "status": {
+          "enum": [
+            "observed-only",
+            "integration-passed"
+          ]
+        },
+        "backend_code_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "capability_receipt": {
+          "$ref": "#/$defs/File"
+        },
+        "release": {
+          "enum": [
+            "2026.10.5",
+            "2026.10.9"
+          ]
+        },
+        "package_compatibility_receipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/File"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "allowed_actions": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "sqlite-create-global",
+              "sqlite-create-agent",
+              "sqlite-verify",
+              "sqlite-restore",
+              "archive-create",
+              "archive-verify",
+              "archive-audit-restore",
+              "derive-non-db",
+              "quarantine-capture",
+              "quarantine-verify",
+              "quarantine-restore",
+              "quarantine-projection"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "environment_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "platform_contract_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "observed": {
+          "$ref": "#/$defs/Interval"
+        },
+        "expires_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d{1,6})?\\+00:00$"
+        },
+        "approved_amendment_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Budget": {
+      "type": "object",
+      "required": [
+        "deadline_seconds",
+        "busy_timeout_ms",
+        "pages_per_step",
+        "max_steps",
+        "max_page_work",
+        "max_database_pages",
+        "max_entries",
+        "max_rows",
+        "max_row_bytes",
+        "max_source_bytes",
+        "max_artifact_bytes",
+        "max_command_bytes",
+        "max_memory_bytes",
+        "max_scratch_bytes",
+        "max_wal_growth_bytes",
+        "max_age_seconds",
+        "max_clock_skew_seconds",
+        "max_depth"
+      ],
+      "properties": {
+        "deadline_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "busy_timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "pages_per_step": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_page_work": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_database_pages": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_entries": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_rows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_row_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_source_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_artifact_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_command_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_memory_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_scratch_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_wal_growth_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "max_age_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_clock_skew_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "max_depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        }
+      },
+      "additionalProperties": false
+    },
+    "Requirement": {
+      "type": "object",
+      "required": [
+        "database_id",
+        "provider_id",
+        "source",
+        "restore",
+        "schema_contract_digest"
+      ],
+      "properties": {
+        "database_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "provider_id": {
+          "enum": [
+            "official-openclaw-v1",
+            "trasporto-quarantine-sqlite-v1"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/Key"
+        },
+        "restore": {
+          "$ref": "#/$defs/Key"
+        },
+        "schema_contract_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Action": {
+      "type": "object",
+      "required": [
+        "sequence",
+        "action",
+        "subject_id",
+        "provider_id"
+      ],
+      "properties": {
+        "sequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "action": {
+          "enum": [
+            "native-capture",
+            "native-verify",
+            "seal-native-generation",
+            "archive-create",
+            "archive-verify",
+            "archive-audit-restore",
+            "derive-non-db",
+            "reconcile-coverage",
+            "commit-capture-set"
+          ]
+        },
+        "subject_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "provider_id": {
+          "enum": [
+            "kernel",
+            "official-openclaw-v1",
+            "trasporto-quarantine-sqlite-v1"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProfileResource": {
+      "type": "object",
+      "required": [
+        "id",
+        "key",
+        "disposition",
+        "required",
+        "database_type",
+        "agent_id",
+        "provider_id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "key": {
+          "$ref": "#/$defs/Key"
+        },
+        "disposition": {
+          "enum": [
+            "native-db",
+            "non-db-base",
+            "git-base",
+            "delta",
+            "external",
+            "rebuild",
+            "reauth",
+            "discard"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "database_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "global",
+                "agent",
+                "quarantine-schema2"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "agent_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider_id": {
+          "anyOf": [
+            {
+              "enum": [
+                "official-openclaw-v1",
+                "trasporto-quarantine-sqlite-v1"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Profile": {
+      "type": "object",
+      "required": [
+        "schema",
+        "profile_kind",
+        "source",
+        "target",
+        "staging_root",
+        "resources",
+        "compatibility_receipts"
+      ],
+      "properties": {
+        "schema": {
+          "const": 2
+        },
+        "profile_kind": {
+          "const": "capture"
+        },
+        "source": {
+          "type": "object",
+          "required": [
+            "identity_id",
+            "openclaw_version",
+            "roots"
+          ],
+          "properties": {
+            "identity_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            },
+            "openclaw_version": {
+              "enum": [
+                "2026.10.5",
+                "2026.10.9"
+              ]
+            },
+            "roots": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Root"
+              },
+              "minItems": 1,
+              "maxItems": 64
+            }
+          },
+          "additionalProperties": false
+        },
+        "target": {
+          "type": "object",
+          "required": [
+            "identity_id",
+            "openclaw_version",
+            "formal_roots_digest"
+          ],
+          "properties": {
+            "identity_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            },
+            "openclaw_version": {
+              "enum": [
+                "2026.10.5",
+                "2026.10.9"
+              ]
+            },
+            "formal_roots_digest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "staging_root": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "Operator-supplied canonical absolute POSIX path; runtime safe_path/physical identity required; no literal default."
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProfileResource"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "compatibility_receipts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/File"
+          },
+          "minItems": 0,
+          "maxItems": 10
+        }
+      },
+      "additionalProperties": false
+    },
+    "Policy": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding",
+        "now",
+        "expires_at",
+        "allowed_releases",
+        "accepted_compatibility_digests",
+        "accepted_capability_digests",
+        "approved_amendment_digest",
+        "execution_scope",
+        "budgets",
+        "output_root",
+        "audit_root",
+        "forbidden_roots",
+        "coverage_scope"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-capture-policy-v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "now": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d{1,6})?\\+00:00$"
+        },
+        "expires_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d{1,6})?\\+00:00$"
+        },
+        "allowed_releases": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "2026.10.5",
+              "2026.10.9"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "accepted_compatibility_digests": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "minItems": 0,
+          "maxItems": 10
+        },
+        "accepted_capability_digests": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "approved_amendment_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "execution_scope": {
+          "enum": [
+            "generated-only",
+            "operator-source"
+          ]
+        },
+        "budgets": {
+          "$ref": "#/$defs/Budget"
+        },
+        "output_root": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "Operator-supplied canonical absolute POSIX path; runtime safe_path/physical identity required; no literal default."
+        },
+        "audit_root": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "Operator-supplied canonical absolute POSIX path; runtime safe_path/physical identity required; no literal default."
+        },
+        "forbidden_roots": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "Operator-supplied canonical absolute POSIX path; runtime safe_path/physical identity required; no literal default."
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "coverage_scope": {
+          "enum": [
+            "source-capture",
+            "restore-complete"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Plan": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding",
+        "profile_digest",
+        "inventory_digest",
+        "policy_digest",
+        "capabilities_digest",
+        "requirements",
+        "actions",
+        "output_root",
+        "audit_root",
+        "forbidden_roots",
+        "budgets",
+        "observed_at",
+        "expires_at",
+        "execution_scope",
+        "blockers",
+        "executed",
+        "activation_allowed",
+        "writers_started",
+        "inputs"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-capture-plan-v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "profile_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "inventory_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "policy_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "capabilities_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Requirement"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "output_root": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "Operator-supplied canonical absolute POSIX path; runtime safe_path/physical identity required; no literal default."
+        },
+        "audit_root": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "Operator-supplied canonical absolute POSIX path; runtime safe_path/physical identity required; no literal default."
+        },
+        "forbidden_roots": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "Operator-supplied canonical absolute POSIX path; runtime safe_path/physical identity required; no literal default."
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "budgets": {
+          "$ref": "#/$defs/Budget"
+        },
+        "observed_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d{1,6})?\\+00:00$"
+        },
+        "expires_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d{1,6})?\\+00:00$"
+        },
+        "execution_scope": {
+          "enum": [
+            "generated-only",
+            "operator-source"
+          ]
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "executed": {
+          "const": false
+        },
+        "activation_allowed": {
+          "const": false
+        },
+        "writers_started": {
+          "const": []
+        },
+        "inputs": {
+          "type": "object",
+          "required": [
+            "profile",
+            "inventory",
+            "capabilities",
+            "policy"
+          ],
+          "properties": {
+            "profile": {
+              "$ref": "#/$defs/Profile"
+            },
+            "inventory": {
+              "$ref": "#/$defs/Inventory"
+            },
+            "capabilities": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Capability"
+              },
+              "minItems": 1,
+              "maxItems": 2
+            },
+            "policy": {
+              "$ref": "#/$defs/Policy"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "Verify": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding",
+        "capture_plan_digest",
+        "database_id",
+        "database_type",
+        "provider_id",
+        "provider_capability_digest",
+        "source_identity_receipt_digest",
+        "artifact",
+        "provider_manifest",
+        "observed",
+        "readback",
+        "source_transaction_digest",
+        "transformation",
+        "status",
+        "activation_allowed",
+        "writers_started"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-native-verification-v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "capture_plan_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "database_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "database_type": {
+          "enum": [
+            "global",
+            "agent",
+            "quarantine-schema2"
+          ]
+        },
+        "provider_id": {
+          "enum": [
+            "official-openclaw-v1",
+            "trasporto-quarantine-sqlite-v1"
+          ]
+        },
+        "provider_capability_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source_identity_receipt_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "artifact": {
+          "$ref": "#/$defs/File"
+        },
+        "provider_manifest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/File"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed": {
+          "$ref": "#/$defs/Interval"
+        },
+        "readback": {
+          "$ref": "#/$defs/Readback"
+        },
+        "source_transaction_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "transformation": {
+          "enum": [
+            "official-portable-sanitized",
+            "none-preserve-quarantine-schema2"
+          ]
+        },
+        "status": {
+          "const": "verified"
+        },
+        "activation_allowed": {
+          "const": false
+        },
+        "writers_started": {
+          "const": []
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "database_type": {
+                "const": "quarantine-schema2"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "provider_id": {
+                "const": "trasporto-quarantine-sqlite-v1"
+              },
+              "transformation": {
+                "const": "none-preserve-quarantine-schema2"
+              },
+              "source_transaction_digest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "readback": {
+                "properties": {
+                  "scope": {
+                    "const": "quarantine-schema2-all-rows"
+                  },
+                  "tables": {
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "provider_id": {
+                "const": "official-openclaw-v1"
+              },
+              "transformation": {
+                "const": "official-portable-sanitized"
+              },
+              "provider_manifest": {
+                "$ref": "#/$defs/File"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NativeEntry": {
+      "type": "object",
+      "required": [
+        "database_id",
+        "database_type",
+        "agent_id",
+        "authority",
+        "source",
+        "restore",
+        "source_identity_receipt_digest",
+        "provider_id",
+        "capability_digest",
+        "schema_contract_digest",
+        "artifact",
+        "provider_manifest",
+        "verification",
+        "capture_interval",
+        "transformation",
+        "state"
+      ],
+      "properties": {
+        "database_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "database_type": {
+          "enum": [
+            "global",
+            "agent",
+            "quarantine-schema2"
+          ]
+        },
+        "agent_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authority": {
+          "const": "packet-native-sqlite-generation"
+        },
+        "source": {
+          "$ref": "#/$defs/Key"
+        },
+        "restore": {
+          "$ref": "#/$defs/Key"
+        },
+        "source_identity_receipt_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "provider_id": {
+          "enum": [
+            "official-openclaw-v1",
+            "trasporto-quarantine-sqlite-v1"
+          ]
+        },
+        "capability_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "schema_contract_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "artifact": {
+          "$ref": "#/$defs/File"
+        },
+        "provider_manifest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/File"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verification": {
+          "$ref": "#/$defs/File"
+        },
+        "capture_interval": {
+          "$ref": "#/$defs/Interval"
+        },
+        "transformation": {
+          "enum": [
+            "official-portable-sanitized",
+            "none-preserve-quarantine-schema2"
+          ]
+        },
+        "state": {
+          "const": "raw_audit_only"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "database_type": {
+                "const": "quarantine-schema2"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "provider_id": {
+                "const": "trasporto-quarantine-sqlite-v1"
+              },
+              "transformation": {
+                "const": "none-preserve-quarantine-schema2"
+              },
+              "agent_id": {
+                "type": "null"
+              },
+              "provider_manifest": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "provider_id": {
+                "const": "official-openclaw-v1"
+              },
+              "transformation": {
+                "const": "official-portable-sanitized"
+              },
+              "provider_manifest": {
+                "$ref": "#/$defs/File"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "database_type": {
+                "const": "agent"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "agent_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "agent_id": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Generation": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding",
+        "capture_plan_digest",
+        "inventory_digest",
+        "entries",
+        "interval"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-native-generation-v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "capture_plan_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "inventory_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NativeEntry"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "interval": {
+          "$ref": "#/$defs/Interval"
+        }
+      },
+      "additionalProperties": false
+    },
+    "LayerEntry": {
+      "type": "object",
+      "required": [
+        "key",
+        "kind",
+        "bytes",
+        "mode",
+        "sha256",
+        "payload_path",
+        "link_target",
+        "source_archive_member",
+        "authority",
+        "database_id",
+        "base_entry_sha256",
+        "policy_rule_id"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/Key"
+        },
+        "kind": {
+          "enum": [
+            "file",
+            "directory",
+            "symlink"
+          ]
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "mode": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 511
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "payload_path": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "description": "Exact POSIX safe-relative path; runtime rejects dot segments, backslashes, NUL and portable aliases."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "link_target": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_archive_member": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096,
+              "description": "Exact POSIX safe-relative path; runtime rejects dot segments, backslashes, NUL and portable aliases."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authority": {
+          "enum": [
+            "packet-native-sqlite-generation",
+            "archive-derived-non-db",
+            "git-base",
+            "ordered-non-db-delta",
+            "external-link"
+          ]
+        },
+        "database_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "base_entry_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "policy_rule_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Layer": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding",
+        "layer_id",
+        "kind",
+        "sequence",
+        "native_generation_sha256",
+        "official_archive_sha256",
+        "entry_manifest_digest",
+        "entries",
+        "payloads",
+        "state"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-layer-manifest-v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "layer_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "kind": {
+          "enum": [
+            "native-sqlite",
+            "non-db-semantic",
+            "git-base",
+            "non-db-delta",
+            "external-links"
+          ]
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "native_generation_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "official_archive_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "entry_manifest_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LayerEntry"
+          },
+          "minItems": 1,
+          "maxItems": 100000
+        },
+        "payloads": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/File"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "state": {
+          "const": "raw_audit_only"
+        }
+      },
+      "additionalProperties": false
+    },
+    "LayerRef": {
+      "type": "object",
+      "required": [
+        "layer_id",
+        "kind",
+        "sequence",
+        "filename",
+        "bytes",
+        "sha256",
+        "logical_roots",
+        "entry_manifest_digest"
+      ],
+      "properties": {
+        "layer_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "kind": {
+          "enum": [
+            "native-sqlite",
+            "non-db-semantic",
+            "git-base",
+            "non-db-delta",
+            "external-links"
+          ]
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "filename": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "Exact POSIX safe-relative path; runtime rejects dot segments, backslashes, NUL and portable aliases."
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "logical_roots": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "entry_manifest_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Archive": {
+      "type": "object",
+      "required": [
+        "artifact",
+        "create_receipt",
+        "verify_receipt",
+        "audit_restore_receipt",
+        "official_manifest",
+        "materialized_inventory",
+        "interval"
+      ],
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/File"
+        },
+        "create_receipt": {
+          "$ref": "#/$defs/File"
+        },
+        "verify_receipt": {
+          "$ref": "#/$defs/File"
+        },
+        "audit_restore_receipt": {
+          "$ref": "#/$defs/File"
+        },
+        "official_manifest": {
+          "$ref": "#/$defs/File"
+        },
+        "materialized_inventory": {
+          "$ref": "#/$defs/File"
+        },
+        "interval": {
+          "$ref": "#/$defs/Interval"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Coverage": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding_digest",
+        "inventory_digest",
+        "layer_digests",
+        "policy_digest",
+        "scope",
+        "accounted_keys",
+        "deferred_keys",
+        "excluded_archive_databases",
+        "blockers",
+        "source_coverage_complete",
+        "restore_coverage_complete",
+        "activation_allowed",
+        "writers_started"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-coverage-report-v1"
+        },
+        "binding_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "inventory_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "layer_digests": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "policy_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "scope": {
+          "enum": [
+            "source-capture",
+            "restore-complete"
+          ]
+        },
+        "accounted_keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Key"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "deferred_keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Key"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "excluded_archive_databases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Key"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "source_coverage_complete": {
+          "type": "boolean"
+        },
+        "restore_coverage_complete": {
+          "type": "boolean"
+        },
+        "activation_allowed": {
+          "const": false
+        },
+        "writers_started": {
+          "const": []
+        }
+      },
+      "additionalProperties": false
+    },
+    "Set": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding",
+        "capture_plan_digest",
+        "inventory_digest",
+        "capabilities_digest",
+        "provider_policy_digest",
+        "freeze_receipts",
+        "native_generation",
+        "official_archive",
+        "layers",
+        "coverage_report",
+        "capture_interval",
+        "status",
+        "state",
+        "activation_allowed",
+        "writers_started"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-capture-set-v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "capture_plan_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "inventory_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "capabilities_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "provider_policy_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "freeze_receipts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/File"
+          },
+          "minItems": 1,
+          "maxItems": 10000
+        },
+        "native_generation": {
+          "$ref": "#/$defs/File"
+        },
+        "official_archive": {
+          "$ref": "#/$defs/Archive"
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LayerRef"
+          },
+          "minItems": 1,
+          "maxItems": 10000
+        },
+        "coverage_report": {
+          "$ref": "#/$defs/File"
+        },
+        "capture_interval": {
+          "$ref": "#/$defs/Interval"
+        },
+        "status": {
+          "const": "complete"
+        },
+        "state": {
+          "const": "raw_audit_only"
+        },
+        "activation_allowed": {
+          "const": false
+        },
+        "writers_started": {
+          "const": []
+        }
+      },
+      "additionalProperties": false
+    },
+    "Projection": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding",
+        "raw_generation_sha256",
+        "raw_artifact",
+        "projection_artifact",
+        "transform_id",
+        "transform_code_sha256",
+        "transform_policy_digest",
+        "decision_schema_digest",
+        "decision_rows_before_digest",
+        "decision_rows_after_digest",
+        "cache_rows_before",
+        "cache_rows_after",
+        "cache_before_digest",
+        "cache_after_digest",
+        "independent_verification",
+        "target_identity_digest",
+        "formal_roots_digest",
+        "physical_database_identity_digest",
+        "unresolved_decisions_digest",
+        "unresolved_decision_count",
+        "state",
+        "operational_ready",
+        "activation_allowed",
+        "writers_started"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-quarantine-projection-v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "raw_generation_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "raw_artifact": {
+          "$ref": "#/$defs/File"
+        },
+        "projection_artifact": {
+          "$ref": "#/$defs/File"
+        },
+        "transform_id": {
+          "const": "trasporto-quarantine-runtime-projection-v1"
+        },
+        "transform_code_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "transform_policy_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "decision_schema_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "decision_rows_before_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "decision_rows_after_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "cache_rows_before": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "cache_rows_after": {
+          "const": 0
+        },
+        "cache_before_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "cache_after_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "independent_verification": {
+          "$ref": "#/$defs/File"
+        },
+        "target_identity_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "formal_roots_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "physical_database_identity_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "unresolved_decisions_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "unresolved_decision_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "state": {
+          "const": "runtime_projection"
+        },
+        "operational_ready": {
+          "const": false
+        },
+        "activation_allowed": {
+          "const": false
+        },
+        "writers_started": {
+          "const": []
+        }
+      },
+      "additionalProperties": false
+    },
+    "TargetProof": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding",
+        "projection_receipt_sha256",
+        "projection_artifact_sha256",
+        "target_identity_digest",
+        "formal_roots_digest",
+        "physical_database_identity_digest",
+        "checked",
+        "expires_at",
+        "checks",
+        "cache_nonreuse_verified",
+        "unresolved_decision_count",
+        "producer_id",
+        "raw_observation_sha256"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-quarantine-target-proof-v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "projection_receipt_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "projection_artifact_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "target_identity_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "formal_roots_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "physical_database_identity_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "checked": {
+          "$ref": "#/$defs/Interval"
+        },
+        "expires_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d{1,6})?\\+00:00$"
+        },
+        "checks": {
+          "$ref": "#/$defs/Checks"
+        },
+        "cache_nonreuse_verified": {
+          "const": true
+        },
+        "unresolved_decision_count": {
+          "const": 0
+        },
+        "producer_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "raw_observation_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProjectionVerify": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding",
+        "raw_artifact",
+        "projection_artifact",
+        "transform_id",
+        "transform_code_sha256",
+        "transform_policy_digest",
+        "decision_schema_digest",
+        "decision_rows_before_digest",
+        "decision_rows_after_digest",
+        "cache_rows_after",
+        "target_identity_digest",
+        "formal_roots_digest",
+        "physical_database_identity_digest",
+        "observed",
+        "checks"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-quarantine-projection-content-verification-v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "raw_artifact": {
+          "$ref": "#/$defs/File"
+        },
+        "projection_artifact": {
+          "$ref": "#/$defs/File"
+        },
+        "transform_id": {
+          "const": "trasporto-quarantine-runtime-projection-v1"
+        },
+        "transform_code_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "transform_policy_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "decision_schema_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "decision_rows_before_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "decision_rows_after_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "cache_rows_after": {
+          "const": 0
+        },
+        "target_identity_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "formal_roots_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "physical_database_identity_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "observed": {
+          "$ref": "#/$defs/Interval"
+        },
+        "checks": {
+          "$ref": "#/$defs/Checks"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

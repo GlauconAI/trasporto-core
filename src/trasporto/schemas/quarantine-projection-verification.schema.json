@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/trasporto/quarantine-projection-verification.schema.json",
+  "title": "quarantine-projection-verification candidate contract",
+  "$ref": "capture-common.schema.json#/$defs/ProjectionVerify"
+}

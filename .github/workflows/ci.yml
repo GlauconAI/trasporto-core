@@ -1,0 +1,63 @@
+name: offline-core
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  unittest:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ['3.11', '3.13']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Standard-library offline tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
+      - name: Synthetic demo only
+        env:
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          import subprocess, sys, tempfile
+          from pathlib import Path
+          with tempfile.TemporaryDirectory() as temp:
+              output = Path(temp).resolve() / 'offline demo 空'
+              subprocess.run([sys.executable, '-m', 'trasporto', 'demo', '--agents', '10', '--output', str(output), '--json'], check=True)
+          PY
+  distribution:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Build local distributions only
+        run: |
+          python -m pip install build 'setuptools>=77' wheel
+          python -m build
+      - name: Isolated wheel identity and synthetic demo
+        run: |
+          python - <<'PY'
+          import hashlib, os, pathlib, subprocess, sys, tempfile, venv
+          repository = pathlib.Path.cwd().resolve()
+          wheels = list((repository / 'dist').glob('*.whl'))
+          if len(wheels) != 1:
+              raise SystemExit('exactly one candidate wheel required')
+          wheel = wheels[0]
+          selected_hash = hashlib.sha256(wheel.read_bytes()).hexdigest()
+          with tempfile.TemporaryDirectory() as temporary:
+              root = pathlib.Path(temporary).resolve()
+              environment = root / 'installed'
+              venv.EnvBuilder(with_pip=True).create(environment)
+              interpreter = environment / 'bin' / 'python'
+              subprocess.run([str(interpreter), '-I', '-m', 'pip', 'install', '--no-deps', str(wheel)], check=True, cwd=root)
+              env = dict(os.environ, TRASPORTO_TEST_WHEEL=str(wheel), TRASPORTO_TEST_WHEEL_SHA256=selected_hash)
+              env.pop('PYTHONPATH', None)
+              subprocess.run([str(interpreter), '-I', '-m', 'unittest', 'discover', '-s', str(repository / 'tests'), '-p', 'test_distribution.py', '-v'], check=True, cwd=root, env=env)
+              subprocess.run([str(interpreter), '-I', '-m', 'trasporto', 'demo', '--agents', '2', '--output', str(root / 'demo'), '--json'], check=True, cwd=root, env=env)
+          PY

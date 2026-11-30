@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trasporto-core"
+version = "0.1.0a10"
+description = "Explicit offline migration planning and isolated generated-fixture labs"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{name = "Trasporto Contributors"}]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Programming Language :: Python :: 3",
+  "Operating System :: POSIX",
+]
+dependencies = []
+
+[project.scripts]
+trasporto = "trasporto.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+trasporto = ["schemas/s06-common.schema.json", "schemas/capture-common.schema.json", "schemas/capture-plan.schema.json", "schemas/capture-policy.schema.json", "schemas/capture-profile.schema.json", "schemas/capture-set.schema.json", "schemas/coverage-report.schema.json", "schemas/git-readback.schema.json", "schemas/git-restore.schema.json", "schemas/layer-manifest.schema.json", "schemas/native-generation.schema.json", "schemas/native-verification.schema.json", "schemas/peak-space.schema.json", "schemas/projection-context.schema.json", "schemas/quarantine-projection-verification.schema.json", "schemas/quarantine-projection.schema.json", "schemas/quarantine-target-proof.schema.json", "schemas/restore-common.schema.json", "schemas/restore-input.schema.json", "schemas/restore-plan.schema.json", "schemas/restore-policy.schema.json", "schemas/restore-receipt.schema.json", "schemas/source-inventory.schema.json", "schemas/transfer-set.schema.json"]

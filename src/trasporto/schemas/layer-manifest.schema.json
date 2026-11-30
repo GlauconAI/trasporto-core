@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/trasporto/layer-manifest.schema.json",
+  "title": "layer-manifest candidate contract",
+  "$ref": "capture-common.schema.json#/$defs/Layer"
+}

@@ -1,0 +1,1950 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "trasporto-restore-common-v1",
+  "title": "PRIVATE S05 candidate; S04 references require accepted-interface revalidation",
+  "$defs": {
+    "HashBytes": {
+      "type": "object",
+      "required": [
+        "bytes",
+        "sha256"
+      ],
+      "properties": {
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "File": {
+      "$ref": "capture-common.schema.json#/$defs/File"
+    },
+    "Key": {
+      "$ref": "capture-common.schema.json#/$defs/Key"
+    },
+    "Binding": {
+      "$ref": "capture-common.schema.json#/$defs/Binding"
+    },
+    "AgeReceipt": {
+      "type": "object",
+      "required": [
+        "schema",
+        "algorithm",
+        "operation",
+        "generation",
+        "plan_digest",
+        "plaintext",
+        "ciphertext"
+      ],
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "algorithm": {
+          "const": "age-1.3.2-X25519"
+        },
+        "operation": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "generation": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "plan_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "plaintext": {
+          "$ref": "#/$defs/HashBytes"
+        },
+        "ciphertext": {
+          "$ref": "#/$defs/HashBytes"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Shard": {
+      "type": "object",
+      "required": [
+        "shard_id",
+        "index",
+        "offset",
+        "plaintext",
+        "ciphertext",
+        "receipt",
+        "receipt_digest"
+      ],
+      "properties": {
+        "shard_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99999
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "plaintext": {
+          "$ref": "#/$defs/HashBytes"
+        },
+        "ciphertext": {
+          "$ref": "#/$defs/File"
+        },
+        "receipt": {
+          "$ref": "#/$defs/AgeReceipt"
+        },
+        "receipt_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Payload": {
+      "type": "object",
+      "required": [
+        "payload_id",
+        "purpose",
+        "file",
+        "shards"
+      ],
+      "properties": {
+        "payload_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "purpose": {
+          "enum": [
+            "capture-document",
+            "semantic-file",
+            "native-artifact",
+            "provider-manifest",
+            "audit-only",
+            "git-bundle",
+            "git-index-patch",
+            "git-worktree-patch",
+            "git-untracked",
+            "git-records",
+            "delta-file"
+          ]
+        },
+        "file": {
+          "$ref": "#/$defs/File"
+        },
+        "shards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Shard"
+          },
+          "maxItems": 100000
+        }
+      },
+      "additionalProperties": false
+    },
+    "TransportSet": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding",
+        "capture_plan_digest",
+        "capture_set",
+        "supplement_layers",
+        "payloads",
+        "interval",
+        "algorithm",
+        "state",
+        "activation_allowed",
+        "writers_started",
+        "source_supplement"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-transfer-set-v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "capture_plan_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "capture_set": {
+          "$ref": "#/$defs/File"
+        },
+        "supplement_layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/File"
+          },
+          "maxItems": 100000
+        },
+        "payloads": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Payload"
+          },
+          "maxItems": 100000
+        },
+        "interval": {
+          "$ref": "capture-common.schema.json#/$defs/Interval"
+        },
+        "algorithm": {
+          "const": "age-1.3.2-X25519"
+        },
+        "state": {
+          "const": "prepared-not-current"
+        },
+        "activation_allowed": {
+          "const": false
+        },
+        "writers_started": {
+          "const": []
+        },
+        "source_supplement": {
+          "$ref": "#/$defs/File"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TrustedReceipt": {
+      "type": "object",
+      "required": [
+        "shard_id",
+        "digest"
+      ],
+      "properties": {
+        "shard_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "RootMap": {
+      "type": "object",
+      "required": [
+        "root_id",
+        "staging_relative",
+        "formal_path_digest"
+      ],
+      "properties": {
+        "root_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "staging_relative": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "formal_path_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Availability": {
+      "type": "object",
+      "required": [
+        "key",
+        "target_digest",
+        "kind",
+        "available",
+        "observation_digest"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/Key"
+        },
+        "target_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "kind": {
+          "enum": [
+            "relative-internal",
+            "absolute-external"
+          ]
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "observation_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Space": {
+      "type": "object",
+      "required": [
+        "filesystem_identity_digest",
+        "ciphertext",
+        "plaintext_chunks",
+        "assembled_payloads",
+        "restored_outputs",
+        "audit_restore",
+        "git_objects_and_indexes",
+        "provider_scratch",
+        "key_and_metadata",
+        "reserve",
+        "observed_owned_bytes",
+        "observed_free_bytes"
+      ],
+      "properties": {
+        "filesystem_identity_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "ciphertext": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "plaintext_chunks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "assembled_payloads": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "restored_outputs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "audit_restore": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "git_objects_and_indexes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "provider_scratch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "key_and_metadata": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "reserve": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "observed_owned_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "observed_free_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        }
+      },
+      "additionalProperties": false
+    },
+    "Budget": {
+      "type": "object",
+      "required": [
+        "total_seconds",
+        "command_seconds",
+        "max_command_stdout",
+        "max_command_stderr",
+        "max_entries",
+        "max_depth",
+        "max_payload_bytes",
+        "max_plaintext_bytes",
+        "max_output_bytes",
+        "max_memory_bytes",
+        "max_scratch_bytes",
+        "max_rows",
+        "max_row_bytes",
+        "max_database_pages",
+        "busy_timeout_ms",
+        "pages_per_step",
+        "max_steps",
+        "max_page_work",
+        "max_age_seconds",
+        "max_clock_skew_seconds",
+        "concurrency"
+      ],
+      "properties": {
+        "total_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "command_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600
+        },
+        "max_command_stdout": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_command_stderr": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "max_entries": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "max_depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "max_payload_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_plaintext_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_output_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_memory_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_scratch_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_rows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_row_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_database_pages": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "busy_timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60000
+        },
+        "pages_per_step": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_page_work": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "max_age_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "max_clock_skew_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300
+        },
+        "concurrency": {
+          "const": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "Policy": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding",
+        "now",
+        "expires_at",
+        "trusted_transfer_digest",
+        "trusted_transfer_file_sha256",
+        "trusted_capture_set_sha256",
+        "recipient_digest",
+        "trusted_receipts",
+        "accepted_capability_digests",
+        "accepted_compatibility_digests",
+        "approved_amendment_digest",
+        "allowed_releases",
+        "input_root",
+        "output_root",
+        "scratch_parent",
+        "forbidden_roots",
+        "root_map",
+        "external_links",
+        "budgets",
+        "space_stages",
+        "deployment_lower_bound_bytes",
+        "deployment_floor_policy_digest",
+        "git_configuration_policy_digest",
+        "projection",
+        "execution_scope"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-restore-policy-v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "now": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d{1,6})?\\+00:00$"
+        },
+        "expires_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(?:\\.\\d{1,6})?\\+00:00$"
+        },
+        "trusted_transfer_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "trusted_transfer_file_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "trusted_capture_set_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "recipient_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "trusted_receipts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TrustedReceipt"
+          },
+          "maxItems": 100000
+        },
+        "accepted_capability_digests": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "maxItems": 32
+        },
+        "accepted_compatibility_digests": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "maxItems": 32
+        },
+        "approved_amendment_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "allowed_releases": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "2026.10.5",
+              "2026.10.9"
+            ]
+          },
+          "maxItems": 2
+        },
+        "input_root": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "output_root": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "scratch_parent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "forbidden_roots": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "maxItems": 1000
+        },
+        "root_map": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RootMap"
+          },
+          "maxItems": 1000
+        },
+        "external_links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Availability"
+          },
+          "maxItems": 100000
+        },
+        "budgets": {
+          "$ref": "#/$defs/Budget"
+        },
+        "space_stages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Space"
+          },
+          "maxItems": 64
+        },
+        "deployment_lower_bound_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "deployment_floor_policy_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "git_configuration_policy_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "projection": {
+          "enum": [
+            "raw-audit-only",
+            "clear-cache-v1"
+          ]
+        },
+        "execution_scope": {
+          "const": "offline-generated-only"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Document": {
+      "type": "object",
+      "required": [
+        "file",
+        "document"
+      ],
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/File"
+        },
+        "document": {
+          "oneOf": [
+            {
+              "$ref": "capture-common.schema.json#/$defs/Set"
+            },
+            {
+              "$ref": "capture-common.schema.json#/$defs/Generation"
+            },
+            {
+              "$ref": "capture-common.schema.json#/$defs/Layer"
+            },
+            {
+              "$ref": "capture-common.schema.json#/$defs/Coverage"
+            },
+            {
+              "$ref": "capture-common.schema.json#/$defs/Verify"
+            },
+            {
+              "$ref": "#/$defs/SourceSupplement"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "RestoreInput": {
+      "type": "object",
+      "required": [
+        "schema",
+        "transfer",
+        "capture_set",
+        "native_generation",
+        "layers",
+        "coverage",
+        "native_verifications",
+        "git_specs",
+        "source_supplement"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-restore-input-v1"
+        },
+        "transfer": {
+          "$ref": "#/$defs/TransportSet"
+        },
+        "capture_set": {
+          "$ref": "#/$defs/Document"
+        },
+        "native_generation": {
+          "$ref": "#/$defs/Document"
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Document"
+          },
+          "maxItems": 100000
+        },
+        "coverage": {
+          "$ref": "#/$defs/Document"
+        },
+        "native_verifications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Document"
+          },
+          "maxItems": 100000
+        },
+        "git_specs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GitSpec"
+          },
+          "maxItems": 1000
+        },
+        "source_supplement": {
+          "$ref": "#/$defs/Document"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Action": {
+      "type": "object",
+      "required": [
+        "sequence",
+        "kind",
+        "subject_id"
+      ],
+      "properties": {
+        "sequence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99999
+        },
+        "kind": {
+          "enum": [
+            "unseal",
+            "assemble",
+            "semantic-base",
+            "native-db",
+            "quarantine-projection",
+            "git-base",
+            "git-index",
+            "git-worktree",
+            "delta",
+            "external-link",
+            "readback"
+          ]
+        },
+        "subject_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Plan": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding",
+        "inputs",
+        "profile_digest",
+        "manifest_digest",
+        "inventory_digest",
+        "policy_digest",
+        "actions",
+        "peak_bytes",
+        "required_free_bytes",
+        "blockers",
+        "executed",
+        "activation_allowed",
+        "writers_started"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-restore-plan-v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "inputs": {
+          "type": "object",
+          "required": [
+            "profile",
+            "manifest",
+            "inventory",
+            "policy"
+          ],
+          "properties": {
+            "profile": {
+              "$ref": "capture-common.schema.json#/$defs/Profile"
+            },
+            "manifest": {
+              "$ref": "#/$defs/RestoreInput"
+            },
+            "inventory": {
+              "$ref": "capture-common.schema.json#/$defs/Inventory"
+            },
+            "policy": {
+              "$ref": "#/$defs/Policy"
+            }
+          },
+          "additionalProperties": false
+        },
+        "profile_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "manifest_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "inventory_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "policy_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "maxItems": 100000
+        },
+        "peak_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "required_free_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+          },
+          "maxItems": 1000
+        },
+        "executed": {
+          "const": false
+        },
+        "activation_allowed": {
+          "const": false
+        },
+        "writers_started": {
+          "const": []
+        }
+      },
+      "additionalProperties": false
+    },
+    "GitRef": {
+      "type": "object",
+      "required": [
+        "name",
+        "oid",
+        "upstream",
+        "symbolic_target"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "oid": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "upstream": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "symbolic_target": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ConfigEntry": {
+      "type": "object",
+      "required": [
+        "key",
+        "values"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "maxItems": 1000
+        }
+      },
+      "additionalProperties": false
+    },
+    "GitWorktree": {
+      "type": "object",
+      "required": [
+        "worktree_id",
+        "location",
+        "head",
+        "branch",
+        "index_records",
+        "status_records",
+        "index_patch",
+        "worktree_patch",
+        "untracked_layer",
+        "final_entries",
+        "tombstones"
+      ],
+      "properties": {
+        "worktree_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "location": {
+          "$ref": "#/$defs/Key"
+        },
+        "head": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "branch": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "index_records": {
+          "$ref": "#/$defs/File"
+        },
+        "status_records": {
+          "$ref": "#/$defs/File"
+        },
+        "index_patch": {
+          "$ref": "#/$defs/File"
+        },
+        "worktree_patch": {
+          "$ref": "#/$defs/File"
+        },
+        "untracked_layer": {
+          "$ref": "#/$defs/File"
+        },
+        "final_entries": {
+          "type": "array",
+          "items": {
+            "$ref": "capture-common.schema.json#/$defs/LayerEntry"
+          },
+          "maxItems": 100000
+        },
+        "tombstones": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Key"
+          },
+          "maxItems": 100000
+        }
+      },
+      "additionalProperties": false
+    },
+    "GitSpec": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding",
+        "repository_id",
+        "bundle",
+        "refs",
+        "config",
+        "configuration_policy_digest",
+        "worktrees",
+        "object_format",
+        "supported_shape",
+        "source_inventory_digest",
+        "source_capture_interval"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-git-restore-v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "repository_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "bundle": {
+          "$ref": "#/$defs/File"
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GitRef"
+          },
+          "maxItems": 100000
+        },
+        "config": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConfigEntry"
+          },
+          "maxItems": 10000
+        },
+        "configuration_policy_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "worktrees": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GitWorktree"
+          },
+          "maxItems": 1000
+        },
+        "object_format": {
+          "const": "sha1"
+        },
+        "supported_shape": {
+          "const": "ordinary-full-nonsparse-no-filters-v1"
+        },
+        "source_inventory_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_capture_interval": {
+          "$ref": "capture-common.schema.json#/$defs/Interval"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Readback": {
+      "type": "object",
+      "required": [
+        "required_keys",
+        "verified_keys",
+        "entry_digest",
+        "native_verification_files",
+        "git_receipt_files",
+        "external_links",
+        "blockers"
+      ],
+      "properties": {
+        "required_keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Key"
+          },
+          "maxItems": 100000
+        },
+        "verified_keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Key"
+          },
+          "maxItems": 100000
+        },
+        "entry_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "native_verification_files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/File"
+          },
+          "maxItems": 100000
+        },
+        "git_receipt_files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/File"
+          },
+          "maxItems": 100000
+        },
+        "external_links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Availability"
+          },
+          "maxItems": 100000
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+          },
+          "maxItems": 1000
+        }
+      },
+      "additionalProperties": false
+    },
+    "Receipt": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding",
+        "restore_plan_digest",
+        "transfer_file_sha256",
+        "capture_set_sha256",
+        "inventory_digest",
+        "policy_digest",
+        "output_root_identity_digest",
+        "observed",
+        "readback",
+        "projection_receipts",
+        "cleanup_retained_unknown",
+        "status",
+        "operational_ready",
+        "formal_runtime_materialized",
+        "activation_allowed",
+        "writers_started"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-restore-receipt-v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "restore_plan_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "transfer_file_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "capture_set_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "inventory_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "policy_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "output_root_identity_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "observed": {
+          "$ref": "capture-common.schema.json#/$defs/Interval"
+        },
+        "readback": {
+          "$ref": "#/$defs/Readback"
+        },
+        "projection_receipts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/File"
+          },
+          "maxItems": 100000
+        },
+        "cleanup_retained_unknown": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "maxItems": 1000
+        },
+        "status": {
+          "const": "offline-restore-verified"
+        },
+        "operational_ready": {
+          "const": false
+        },
+        "formal_runtime_materialized": {
+          "const": false
+        },
+        "activation_allowed": {
+          "const": false
+        },
+        "writers_started": {
+          "const": []
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProjectionContext": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding",
+        "raw_generation_sha256",
+        "raw_artifact",
+        "raw_restore",
+        "provider_id",
+        "schema_contract_digest",
+        "provider_policy_digest",
+        "transform_id",
+        "transform_code_sha256",
+        "transform_policy_digest",
+        "target_identity_digest",
+        "formal_roots_digest",
+        "physical_database_identity_digest",
+        "observed"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-projection-context-v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "raw_generation_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "raw_artifact": {
+          "$ref": "#/$defs/File"
+        },
+        "raw_restore": {
+          "$ref": "#/$defs/File"
+        },
+        "provider_id": {
+          "const": "trasporto-quarantine-sqlite-v1"
+        },
+        "schema_contract_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "provider_policy_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "transform_id": {
+          "const": "trasporto-quarantine-runtime-projection-v1"
+        },
+        "transform_code_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "transform_policy_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "target_identity_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "formal_roots_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "physical_database_identity_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "observed": {
+          "$ref": "capture-common.schema.json#/$defs/Interval"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GitWorktreeReadback": {
+      "type": "object",
+      "required": [
+        "worktree_id",
+        "location",
+        "head",
+        "branch",
+        "index_records_sha256",
+        "status_records_sha256",
+        "index_patch_sha256",
+        "worktree_patch_sha256",
+        "final_entries_digest",
+        "tombstones_digest",
+        "observed"
+      ],
+      "properties": {
+        "worktree_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "location": {
+          "$ref": "#/$defs/Key"
+        },
+        "head": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "branch": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "index_records_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "status_records_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "index_patch_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "worktree_patch_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "final_entries_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "tombstones_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "observed": {
+          "$ref": "capture-common.schema.json#/$defs/Interval"
+        }
+      },
+      "additionalProperties": false
+    },
+    "GitRepositoryReadback": {
+      "type": "object",
+      "required": [
+        "repository_id",
+        "config_digest",
+        "refs_digest",
+        "worktrees"
+      ],
+      "properties": {
+        "repository_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "config_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "refs_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "worktrees": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GitWorktreeReadback"
+          },
+          "maxItems": 1000
+        }
+      },
+      "additionalProperties": false
+    },
+    "GitReceipt": {
+      "type": "object",
+      "required": [
+        "schema",
+        "repositories",
+        "activation_allowed",
+        "writers_started"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-git-readback-v1"
+        },
+        "repositories": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GitRepositoryReadback"
+          },
+          "maxItems": 1000
+        },
+        "activation_allowed": {
+          "const": false
+        },
+        "writers_started": {
+          "const": []
+        }
+      },
+      "additionalProperties": false
+    },
+    "FilesystemPeak": {
+      "type": "object",
+      "required": [
+        "filesystem_identity_digest",
+        "peak_bytes",
+        "observed_owned_bytes",
+        "required_additional_free_bytes",
+        "observed_free_bytes",
+        "deployment_lower_bound_bytes"
+      ],
+      "properties": {
+        "filesystem_identity_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "peak_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "observed_owned_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "required_additional_free_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "observed_free_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "deployment_lower_bound_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        }
+      },
+      "additionalProperties": false
+    },
+    "Peak": {
+      "type": "object",
+      "required": [
+        "peak_bytes",
+        "required_free_bytes",
+        "per_filesystem"
+      ],
+      "properties": {
+        "peak_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "required_free_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9223372036854775807
+        },
+        "per_filesystem": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FilesystemPeak"
+          },
+          "maxItems": 1000
+        }
+      },
+      "additionalProperties": false
+    },
+    "SourceWorktree": {
+      "type": "object",
+      "required": [
+        "worktree_id",
+        "location"
+      ],
+      "properties": {
+        "worktree_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "location": {
+          "$ref": "#/$defs/Key"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SourceRepository": {
+      "type": "object",
+      "required": [
+        "repository_id",
+        "worktrees"
+      ],
+      "properties": {
+        "repository_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "worktrees": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceWorktree"
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        }
+      },
+      "additionalProperties": false
+    },
+    "SourcePolicy": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding",
+        "capture_policy",
+        "output_root",
+        "git_configuration_policy_digest",
+        "repositories"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-source-supplement-policy-v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "capture_policy": {
+          "$ref": "capture-common.schema.json#/$defs/Policy"
+        },
+        "output_root": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "git_configuration_policy_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "repositories": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceRepository"
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        },
+        "delta_keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Key"
+          },
+          "maxItems": 1000
+        }
+      },
+      "additionalProperties": false
+    },
+    "SealPolicy": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding",
+        "capture_policy",
+        "output_root",
+        "recipient",
+        "chunk_bytes",
+        "max_ciphertext_bytes"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-seal-policy-v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "capture_policy": {
+          "$ref": "capture-common.schema.json#/$defs/Policy"
+        },
+        "output_root": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "recipient": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "chunk_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1073741824
+        },
+        "max_ciphertext_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        }
+      },
+      "additionalProperties": false
+    },
+    "SourceSupplement": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding",
+        "capture_set",
+        "inventory_digest",
+        "layers",
+        "git_specs",
+        "files",
+        "interval",
+        "activation_allowed",
+        "writers_started",
+        "base_profile",
+        "base_inventory",
+        "profile_digest",
+        "profile",
+        "inventory",
+        "root_metadata"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-source-supplement-v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "capture_set": {
+          "$ref": "#/$defs/File"
+        },
+        "inventory_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/File"
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        },
+        "git_specs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GitSpec"
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/File"
+          },
+          "minItems": 0,
+          "maxItems": 100000
+        },
+        "interval": {
+          "$ref": "capture-common.schema.json#/$defs/Interval"
+        },
+        "activation_allowed": {
+          "const": false
+        },
+        "writers_started": {
+          "const": []
+        },
+        "base_profile": {
+          "$ref": "capture-common.schema.json#/$defs/Profile"
+        },
+        "base_inventory": {
+          "$ref": "capture-common.schema.json#/$defs/Inventory"
+        },
+        "profile_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "profile": {
+          "$ref": "capture-common.schema.json#/$defs/Profile"
+        },
+        "inventory": {
+          "$ref": "capture-common.schema.json#/$defs/Inventory"
+        },
+        "root_metadata": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RootMetadata"
+          },
+          "minItems": 1,
+          "maxItems": 1000
+        }
+      },
+      "additionalProperties": false
+    },
+    "NativeRestoreReadback": {
+      "type": "object",
+      "required": [
+        "database_id",
+        "readback"
+      ],
+      "properties": {
+        "database_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "readback": {
+          "$ref": "capture-common.schema.json#/$defs/Readback"
+        }
+      },
+      "additionalProperties": false
+    },
+    "NativeRestoreAudit": {
+      "type": "object",
+      "required": [
+        "schema",
+        "binding",
+        "restore_plan_digest",
+        "database_id",
+        "raw_readback",
+        "materialized_readback",
+        "verified_before_final_modes",
+        "operational_ready",
+        "formal_runtime_materialized",
+        "activation_allowed",
+        "writers_started"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-native-restore-readback-v1"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "restore_plan_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "database_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "raw_readback": {
+          "$ref": "capture-common.schema.json#/$defs/Readback"
+        },
+        "materialized_readback": {
+          "$ref": "capture-common.schema.json#/$defs/Readback"
+        },
+        "verified_before_final_modes": {
+          "const": true
+        },
+        "operational_ready": {
+          "const": false
+        },
+        "formal_runtime_materialized": {
+          "const": false
+        },
+        "activation_allowed": {
+          "const": false
+        },
+        "writers_started": {
+          "const": []
+        }
+      },
+      "additionalProperties": false
+    },
+    "RestoreToolProof": {
+      "type": "object",
+      "required": [
+        "release",
+        "runtime_sha256",
+        "launcher_sha256",
+        "backend_code_sha256",
+        "environment_digest",
+        "version_output"
+      ],
+      "properties": {
+        "release": {
+          "enum": [
+            "2026.10.5",
+            "2026.10.9"
+          ]
+        },
+        "runtime_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "launcher_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "backend_code_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "environment_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "version_output": {
+          "$ref": "#/$defs/File"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Result": {
+      "type": "object",
+      "required": [
+        "schema",
+        "receipt",
+        "committed",
+        "git_readback",
+        "native_readbacks",
+        "target_tool_proofs"
+      ],
+      "properties": {
+        "schema": {
+          "const": "trasporto-restore-result-v1"
+        },
+        "receipt": {
+          "$ref": "#/$defs/Receipt"
+        },
+        "committed": {
+          "const": false
+        },
+        "git_readback": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GitReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "native_readbacks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NativeRestoreReadback"
+          },
+          "maxItems": 10000
+        },
+        "target_tool_proofs": {
+          "type": "object",
+          "required": [],
+          "properties": {
+            "official-openclaw-v1": {
+              "$ref": "#/$defs/RestoreToolProof"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "RootMetadata": {
+      "type": "object",
+      "required": [
+        "root_id",
+        "mode"
+      ],
+      "properties": {
+        "root_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+        },
+        "mode": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 511
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

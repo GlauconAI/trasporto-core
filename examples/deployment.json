@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "machine_id": "operator-a",
+  "source": {
+    "machine_id": "host-a",
+    "state_root": "/srv/example/source/state",
+    "workspace_root": "/srv/example/source/state/workspace",
+    "openclaw_version": "2026.10.5"
+  },
+  "target": {
+    "machine_id": "host-b",
+    "state_root": "/srv/example/target/state",
+    "workspace_root": "/srv/example/target/state/workspace",
+    "openclaw_version": "2026.10.5"
+  },
+  "staging_root": "/srv/example/staging",
+  "resources": [
+    {"id": "config", "root": "state", "path": "openclaw.json", "policy": "include", "required": true},
+    {"id": "workspaces", "root": "workspace", "path": "workers", "policy": "include", "required": true},
+    {"id": "provider-login", "root": "state", "path": "provider-login", "policy": "reauth", "required": false},
+    {"id": "cache", "root": "state", "path": "cache", "policy": "rebuild", "required": false},
+    {"id": "external-data", "root": "workspace", "path": "external-data", "policy": "external", "required": false}
+  ]
+}
