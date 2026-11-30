@@ -9,7 +9,7 @@ built wheel. Version numbering does not imply acceptance or publication.
 
 | Surface | Scope | Qualification |
 | --- | --- | --- |
-| Python runtime | Python 3.11 or newer; standard library | Source support declaration, not a new test result |
+| Python runtime | Python 3.11+ on Linux; Python 3.13+ on macOS for subprocess workflows; standard library | Source support declaration, not a new test result |
 | Filesystem core | Local macOS/Linux POSIX namespaces with required atomic operations | Unsupported durability, ownership or namespace guarantees refuse |
 | Legacy schema-1 profile and official lab | Exact OpenClaw 2026.10.5 | Do not substitute another release |
 | Schema-2 capture/restore fixtures | Exact OpenClaw 2026.10.5 and 2026.10.9, separately selected tools | Historical fixture evidence is not blanket compatibility |
@@ -44,3 +44,18 @@ or source-path fallback as installed-package evidence. Replacing a Python packag
 does not migrate authority state, start services or grant custody. Return to the
 previous pinned environment if candidate acceptance fails; retain failed output
 and receipts without replaying uncertain publications.
+
+## Offline test environment
+
+Run the source suite with `python tests/run_offline.py`. The runner normalizes
+only the test temporary namespace to its physical path before creating fixtures;
+production APIs still reject symlink ancestors. A caller-supplied deployment path
+is never normalized to bypass namespace admission.
+
+Full subprocess workflows require `os.waitid` and `WNOWAIT` to retain child identity
+until cleanup. Python added macOS `os.waitid` in 3.13; macOS 3.11 is not supported
+for these workflows. Linux remains supported from 3.11 when the capability exists.
+The runner checks this requirement before selecting the full suite, without
+silently skipping tests. CI uses Linux 3.11/3.13 and macOS 3.13/3.14, with fail-fast
+disabled so each platform reports its own result. This does not change the
+immutable a10 artifacts or imply compatibility with untested OpenClaw releases.

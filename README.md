@@ -21,7 +21,7 @@ Trasporto 是面向 **OpenClaw 跨机器迁移**的 Python 工具库，提供迁
 
 ## 快速开始
 
-环境要求：**Python 3.11+**，macOS 或 Linux 本地文件系统。各接口的版本要求见[兼容范围](docs/compatibility.md)。
+环境要求：**Python 3.11+（Linux）或 Python 3.13+（macOS）**，使用本地文件系统。各接口的版本要求见[兼容范围](docs/compatibility.md)。
 
 ### 1. 安装
 
@@ -98,7 +98,7 @@ The CLI provides demonstrations, configuration checks, and plan generation. Full
 
 ## Quick start
 
-Requirements: **Python 3.11+** and a local filesystem on macOS or Linux. See the [compatibility notes](docs/compatibility.md) for interface-specific version requirements.
+Requirements: **Python 3.11+ on Linux or Python 3.13+ on macOS**, with a local filesystem. See the [compatibility notes](docs/compatibility.md) for interface-specific version requirements.
 
 ### 1. Installation
 
