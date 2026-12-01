@@ -1,5 +1,8 @@
 name: offline-core
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -25,11 +28,30 @@ jobs:
       - name: Install shell syntax-test prerequisite
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y zsh
+      - name: Generated SQLite capability probe
+        env:
+          PYTHONPATH: src:tests
+        run: |
+          python - <<'PYCODE'
+          import sqlite3, sys, tempfile
+          from pathlib import Path
+          from capture_fixtures import inputs, quarantine_fixture
+          from trasporto import quarantine as q
+          print({'python':sys.version, 'sqlite':sqlite3.sqlite_version,
+                 'extension_control':hasattr(sqlite3.Connection,'enable_load_extension')}, flush=True)
+          with tempfile.TemporaryDirectory() as temporary:
+              root=Path(temporary).resolve()
+              _,_,_,policy=inputs(root)
+              source,_,_,_=quarantine_fixture(root/'trusted-state')
+              q._engine(source,None,policy['budgets'])
+          PYCODE
       - name: Standard-library offline tests
+        if: github.event_name != 'workflow_dispatch'
         env:
           PYTHONPATH: src
         run: python tests/run_offline.py
       - name: Synthetic demo only
+        if: github.event_name != 'workflow_dispatch'
         env:
           PYTHONPATH: src
         run: |
@@ -41,6 +63,7 @@ jobs:
               subprocess.run([sys.executable, '-m', 'trasporto', 'demo', '--agents', '10', '--output', str(output), '--json'], check=True)
           PY
   distribution:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
