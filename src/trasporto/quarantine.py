@@ -65,9 +65,21 @@ def _source(path,b,*,inspect_header=True,deadline=None):
     if size not in (512,1024,2048,4096,8192,16384,32768,65536) or info.st_size>size*b['max_database_pages']:raise SafeError('budget-exceeded')
     return path
 
+def _disable_extensions(con):
+    """Keep extension loading disabled across Python SQLite build variants."""
+    legacy=getattr(con,'enable_load_extension',None)
+    if callable(legacy):
+        legacy(False)
+        return
+    option=getattr(sqlite3,'SQLITE_DBCONFIG_ENABLE_LOAD_EXTENSION',None)
+    setter=getattr(con,'setconfig',None);getter=getattr(con,'getconfig',None)
+    if option is None or not callable(setter) or not callable(getter):raise SafeError('capability-unaccepted')
+    setter(option,False)
+    if getter(option) is not False:raise SafeError('capability-unaccepted')
+
 def _connection(path,b,deadline):
     con=sqlite3.connect(path.as_uri()+'?mode=ro&cache=private',uri=True,timeout=b['busy_timeout_ms']/1000)
-    con.enable_load_extension(False)
+    _disable_extensions(con)
     con.setlimit(sqlite3.SQLITE_LIMIT_LENGTH,b['max_row_bytes'])
     con.setlimit(sqlite3.SQLITE_LIMIT_ATTACHED,0)
     con.execute('PRAGMA query_only=ON')
@@ -355,7 +367,7 @@ def _projection_worker(source,target,b,result):
         resource.setrlimit(resource.RLIMIT_CPU,(b['deadline_seconds']+1,b['deadline_seconds']+1))
         before=_engine(source,target,b)['readback'];target=safe_path(target);identity=_identity(target);deadline=time.monotonic()+b['deadline_seconds']
         with closing(sqlite3.connect(target.as_uri()+'?mode=rw&cache=private',uri=True,timeout=b['busy_timeout_ms']/1000)) as conn:
-            conn.enable_load_extension(False);conn.setlimit(sqlite3.SQLITE_LIMIT_LENGTH,b['max_row_bytes']);conn.setlimit(sqlite3.SQLITE_LIMIT_ATTACHED,0);conn.set_progress_handler(lambda:1 if time.monotonic()>deadline else 0,1000)
+            _disable_extensions(conn);conn.setlimit(sqlite3.SQLITE_LIMIT_LENGTH,b['max_row_bytes']);conn.setlimit(sqlite3.SQLITE_LIMIT_ATTACHED,0);conn.set_progress_handler(lambda:1 if time.monotonic()>deadline else 0,1000)
             conn.execute('BEGIN IMMEDIATE')
             try:
                 conn.execute('DELETE FROM agent_integrity_verifications');conn.commit()

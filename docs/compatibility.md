@@ -70,3 +70,19 @@ metadata. The check rejects a same-inode wrong-direction replacement before I/O.
 Linux CI installs zsh explicitly for syntax-only wrapper tests. macOS CI pins
 `macos-15-intel` rather than the capacity-constrained hosted ARM queue. These
 jobs do not certify Apple Silicon deployment or a real two-host migration.
+
+### SQLite extension-control build differences
+
+Hosted macOS Python builds may omit `Connection.enable_load_extension` even on
+supported Python releases. Generated probes confirmed this on macOS Python 3.13
+and 3.14. When the legacy API is absent, the core disables extension loading via
+`SQLITE_DBCONFIG_ENABLE_LOAD_EXTENSION` and verifies the resulting setting with
+`getconfig`. Missing or unverified control remains a refusal, not a silent bypass.
+Linux Python 3.11 retains the legacy API path. Manual CI dispatch runs focused
+capability checks; push/pull-request runs retain the full offline suite afterward.
+
+The two positive two-root tests with retained old trees or quarantine proofs use
+a finite 180-second fixture budget. A reproduced 60-second budget exhaustion
+during final root readback previously surfaced as publication-unknown. This
+changes selected generated-test inputs only, not production defaults, deadline
+checks, failure semantics, or the separate short-deadline refusal tests.

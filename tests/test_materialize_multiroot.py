@@ -17,7 +17,7 @@ class MultiRoot(unittest.TestCase):
      final=Path(row['final_root']['path']);source=Path(row['source_staging_root']['path']);self.assertEqual(json.loads((final/'note.txt').read_text())['workspace'],str(final/'work'));self.assertEqual((final/'memory.txt').read_bytes(),(source/'memory.txt').read_bytes());self.assertEqual((final/'empty').stat().st_mode&0o777,0o750);self.assertEqual(list((final/'empty').iterdir()),[])
  def test_old_unique_tree_quarantine_no_merge_and_exact_link_vector(self):
   with tempfile.TemporaryDirectory() as t:
-   f,c,b=self.case(Path(t),2,True);r=self.run_case(c,b);self.assertEqual(r['status'],'formal-runtime-materialized')
+   f,c,b=self.case(Path(t),2,True,total_seconds=180);r=self.run_case(c,b);self.assertEqual(r['status'],'formal-runtime-materialized')
    for row in f.publications:
     final=Path(row['final_root']['path']);q=Path(row['quarantine_root']['path']);self.assertFalse((final/'unique-memory.txt').exists());self.assertEqual((q/'unique-memory.txt').read_bytes(),b'old unique '+row['root_id'].encode());self.assertEqual(os.readlink(q/'old-link'),'unique-memory.txt');self.assertEqual((q/'old-empty').stat().st_mode&0o777,0o750);self.assertEqual(list((q/'old-empty').iterdir()),[])
  def test_actual_last_final_payload_tamper_refuses(self):

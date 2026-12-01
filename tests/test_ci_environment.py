@@ -1,6 +1,7 @@
 """Test-runner setup must not change production namespace admission."""
 import importlib.util
 import os
+import sqlite3
 from pathlib import Path
 import tempfile
 import unittest
@@ -55,3 +56,33 @@ class RunnerEnvironment(unittest.TestCase):
                 os.dup2(write,read,inheritable=False)
                 with self.assertRaisesRegex(SafeError,'backend-cleanup-unknown'):ledger._check_fd(read)
         finally:os.close(read);os.close(write)
+
+class SQLiteExtensionControl(unittest.TestCase):
+    @unittest.skipUnless(hasattr(sqlite3.Connection,"setconfig"),"dbconfig alternative requires Python 3.12+")
+    def test_connection_without_legacy_extension_api_is_still_secured(self):
+        import sqlite3
+        from trasporto.quarantine import _disable_extensions
+        with sqlite3.connect(':memory:') as real:
+            class WithoutLegacy:
+                def __getattr__(self,name):
+                    if name=='enable_load_extension':raise AttributeError(name)
+                    return getattr(real,name)
+            _disable_extensions(WithoutLegacy())
+            self.assertFalse(real.getconfig(sqlite3.SQLITE_DBCONFIG_ENABLE_LOAD_EXTENSION))
+    def test_unknown_capability_refuses(self):
+        from trasporto.quarantine import _disable_extensions
+        from trasporto.integrity import SafeError
+        with self.assertRaises(SafeError):_disable_extensions(object())
+
+    def test_legacy_extension_control_remains_supported(self):
+        from trasporto.quarantine import _disable_extensions
+        class Legacy:
+            def enable_load_extension(self,value):self.value=value
+        con=Legacy();_disable_extensions(con);self.assertIs(con.value,False)
+    def test_unverified_disable_refuses(self):
+        from trasporto.quarantine import _disable_extensions
+        from trasporto.integrity import SafeError
+        class Broken:
+            def setconfig(self,*args):pass
+            def getconfig(self,*args):return True
+        with self.assertRaises(SafeError):_disable_extensions(Broken())

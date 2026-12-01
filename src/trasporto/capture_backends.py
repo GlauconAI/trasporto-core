@@ -14,7 +14,7 @@ import time
 from .integrity import SafeError,canonical,digest,_deadline_check,iter_deadline,fields,safe_path,relative,contains,overlaps,read_json,exclusive_json
 from .transport import _metadata,_regular,_stop_owned_process,_RetainedChild,_retention_capability
 from .openclaw import capture_command_plan
-from .quarantine import _directory_sync
+from .quarantine import _directory_sync,_disable_extensions
 
 PROVIDER_ID='official-openclaw-v1'
 
@@ -147,7 +147,7 @@ def _readback(path,db,b):
     """Trusted fixed probe: full schema and every typed row, no manifest SQL."""
     start=time.monotonic();deadline=start+b['deadline_seconds'];path=safe_path(path)
     with closing(sqlite3.connect(path.as_uri()+'?mode=ro&cache=private',uri=True,timeout=b['busy_timeout_ms']/1000)) as con:
-        con.execute('PRAGMA query_only=ON');con.enable_load_extension(False);con.setlimit(sqlite3.SQLITE_LIMIT_LENGTH,b['max_row_bytes']);con.set_progress_handler(lambda: int(time.monotonic()>deadline),1000);con.execute('BEGIN')
+        con.execute('PRAGMA query_only=ON');_disable_extensions(con);con.setlimit(sqlite3.SQLITE_LIMIT_LENGTH,b['max_row_bytes']);con.set_progress_handler(lambda: int(time.monotonic()>deadline),1000);con.execute('BEGIN')
         version=20 if db['database_type']=='global' else 25
         if con.execute('PRAGMA user_version').fetchone()[0]!=version:raise SafeError('verification-failed')
         owner=con.execute('SELECT role,schema_version,agent_id FROM schema_meta').fetchall()
