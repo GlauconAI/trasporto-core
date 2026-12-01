@@ -39,3 +39,19 @@ class RunnerEnvironment(unittest.TestCase):
                 module.configure_tempdir(alias)
                 with self.assertRaises(SafeError):safe_path(alias/'untrusted')
             finally:tempfile.tempdir=previous
+
+    def test_pipe_identity_includes_access_direction_even_with_same_stat(self):
+        import time
+        from trasporto.s06_validation import _PipeLedger
+        from trasporto.integrity import SafeError
+        ledger=_PipeLedger();ledger.deadline=time.monotonic()+5
+        read,write=os.pipe()
+        try:
+            os.set_blocking(read,False);os.set_blocking(write,False)
+            same=os.fstat(read)
+            with patch.object(os,'fstat',return_value=same):
+                self.assertNotEqual(ledger._descriptor(read),ledger._descriptor(write))
+                ledger.identities={read:ledger._descriptor(read)}
+                os.dup2(write,read,inheritable=False)
+                with self.assertRaisesRegex(SafeError,'backend-cleanup-unknown'):ledger._check_fd(read)
+        finally:os.close(read);os.close(write)

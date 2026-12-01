@@ -8,7 +8,7 @@ Trasporto 是面向 **OpenClaw 跨机器迁移**的 Python 工具库，提供迁
 
 项目将通用迁移逻辑与具体部署分离：公共核心处理数据和校验流程，机器路径、账号凭据及部署策略由外部配置和适配层管理。运行时仅依赖 Python 标准库，无需 LLM，也不限定 Agent 数量。
 
-当前版本为实验性 Alpha **`v0.1.0a10`**。已验证范围为隔离生成数据的捕获、恢复、文件落地与验收流程；真实双机迁移仍需部署级适配和现场验收。
+已发布版本为实验性 Alpha **`v0.1.0a10`**；主分支正在开发 `0.1.0a11`，后续修复尚未打包发布。已验证范围为隔离生成数据的捕获、恢复、文件落地与验收流程；真实双机迁移仍需部署级适配和现场验收。
 
 ### 主要功能
 
@@ -85,7 +85,7 @@ Trasporto is a Python library for **cross-machine OpenClaw migration**, providin
 
 The project separates reusable migration logic from deployment-specific configuration. The public core handles data and verification; external configuration and adapters manage machine paths, credentials, and deployment policies. The runtime uses only the Python standard library, requires no LLM, and imposes no fixed agent count.
 
-The current release, **`v0.1.0a10`**, is an experimental alpha. Validation covers capture, restore, file materialization, and acceptance workflows using isolated generated data. Real two-host migration requires deployment-specific integration and field acceptance.
+The published release, **`v0.1.0a10`**, is an experimental alpha. The main branch is developing `0.1.0a11`; subsequent fixes have not yet been packaged for release. Validation covers capture, restore, file materialization, and acceptance workflows using isolated generated data. Real two-host migration requires deployment-specific integration and field acceptance.
 
 ### Features
 

@@ -56,6 +56,17 @@ Full subprocess workflows require `os.waitid` and `WNOWAIT` to retain child iden
 until cleanup. Python added macOS `os.waitid` in 3.13; macOS 3.11 is not supported
 for these workflows. Linux remains supported from 3.11 when the capability exists.
 The runner checks this requirement before selecting the full suite, without
-silently skipping tests. CI uses Linux 3.11/3.13 and macOS 3.13/3.14, with fail-fast
+silently skipping tests. CI uses Linux 3.11/3.13 and macOS Intel 3.13/3.14, with fail-fast
 disabled so each platform reports its own result. This does not change the
 immutable a10 artifacts or imply compatibility with untested OpenClaw releases.
+
+## Unreleased CI portability fixes
+
+The development tree is `0.1.0a11`; immutable a10 downloads do not contain
+these subsequent changes. Pipe endpoint identity now includes the descriptor's
+read/write access mode, because Linux may give both pipe ends identical stat
+metadata. The check rejects a same-inode wrong-direction replacement before I/O.
+
+Linux CI installs zsh explicitly for syntax-only wrapper tests. macOS CI pins
+`macos-15-intel` rather than the capacity-constrained hosted ARM queue. These
+jobs do not certify Apple Silicon deployment or a real two-host migration.

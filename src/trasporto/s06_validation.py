@@ -5,6 +5,7 @@ are the next constructor-owned observation, in the original authentication/read
 order. One foreground watchdog thread owns/reaps the fixed child and is joined
 on every exit. A blocked trusted reader itself is not a callback sandbox.
 """
+import fcntl
 import os
 import sys
 import time
@@ -241,7 +242,8 @@ class _PipeLedger:
         self.items+=1
     def _descriptor(self,fd):
         info=os.fstat(fd)
-        return (info.st_dev,info.st_ino,info.st_mode,info.st_uid)
+        return (info.st_dev,info.st_ino,info.st_mode,info.st_uid,
+                fcntl.fcntl(fd,fcntl.F_GETFL)&os.O_ACCMODE)
     def _check_fd(self,fd):
         _deadline_check(self.deadline)
         try:actual=self._descriptor(fd)
@@ -351,7 +353,7 @@ class _TickChannel(_PipeLedger):
         _deadline_check(self.deadline)
         if self.pair.bytes>self.byte_limit or self.pair.items>self.item_limit:raise SafeError('budget-exceeded')
     def _pin(self,fd):
-        info=os.fstat(fd);self.identities[fd]=(info.st_dev,info.st_ino,info.st_mode,info.st_uid)
+        info=os.fstat(fd);self.identities[fd]=self._descriptor(fd)
         if not stat.S_ISFIFO(info.st_mode) or not info.st_ino:raise SafeError('capability-unaccepted')
         os.set_inheritable(fd,False);os.set_blocking(fd,False)
     def streams(self):
@@ -401,7 +403,7 @@ class _ChildTickChannel(_PipeLedger):
         for fd in (0,2):
             info=os.fstat(fd);_deadline_check(deadline)
             if not stat.S_ISFIFO(info.st_mode) or os.get_blocking(fd):raise SafeError('capability-unaccepted')
-            self.identities[fd]=(info.st_dev,info.st_ino,info.st_mode,info.st_uid)
+            self.identities[fd]=self._descriptor(fd)
         header=bytearray()
         while len(header)<64:
             _deadline_check(deadline);self._check_fd(0)

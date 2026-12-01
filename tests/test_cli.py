@@ -12,7 +12,7 @@ class CLI(Fixture,unittest.TestCase):
         env=dict(os.environ,PYTHONPATH=str(SRC),HOME=str(self.root/'nonexistent-home'),PATH='')
         return subprocess.run([sys.executable,'-m','trasporto',*map(str,args)],cwd=self.root,env=env,text=True,capture_output=True)
     def test_version_help_and_safe_errors(self):
-        result=self.run_cli('version','--json');self.assertEqual(result.returncode,0,result.stderr);self.assertEqual(json.loads(result.stdout)['version'],'0.1.0a10')
+        result=self.run_cli('version','--json');self.assertEqual(result.returncode,0,result.stderr);self.assertEqual(json.loads(result.stdout)['version'],'0.1.0a11')
         help=self.run_cli('--help');self.assertEqual(help.returncode,0);self.assertIn('synthetic',help.stdout.lower())
         result=self.run_cli('validate-profile','--profile',self.root/'not-found','--json')
         self.assertNotEqual(result.returncode,0);self.assertNotIn('Traceback',result.stderr);self.assertNotIn(str(self.root),result.stderr)
