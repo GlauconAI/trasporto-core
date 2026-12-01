@@ -2,7 +2,7 @@
 
 This checkout contains development changes, not an accepted or published release.
 New candidates use a distinct distribution version and artifact digest; the current
-candidate is 0.1.0a10. Do not identify changed source with the digest of a previously
+candidate is 0.1.0a11. Do not identify changed source with the digest of a previously
 built wheel. Version numbering does not imply acceptance or publication.
 
 ## Separate compatibility surfaces
@@ -86,3 +86,9 @@ a finite 180-second fixture budget. A reproduced 60-second budget exhaustion
 during final root readback previously surfaced as publication-unknown. This
 changes selected generated-test inputs only, not production defaults, deadline
 checks, failure semantics, or the separate short-deadline refusal tests.
+
+Focused portability run `46579223376` passed on all four declared CI environments
+for source `db155c0716c2b7f3aadde6159d80700ced7c39d0`. It selected 20 tests per
+environment (the alternate-API-only test is skipped on Python 3.11). Distribution
+and the complete source suite were not selected by that manual diagnostic run;
+full-suite acceptance remains separate.
