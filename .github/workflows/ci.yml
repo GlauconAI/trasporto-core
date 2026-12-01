@@ -43,6 +43,10 @@ jobs:
               root=Path(temporary).resolve()
               _,_,_,policy=inputs(root)
               source,_,_,_=quarantine_fixture(root/'trusted-state')
+              with sqlite3.connect(':memory:') as db:
+                  db.setconfig(sqlite3.SQLITE_DBCONFIG_ENABLE_LOAD_EXTENSION,False)
+                  assert db.getconfig(sqlite3.SQLITE_DBCONFIG_ENABLE_LOAD_EXTENSION) is False
+                  print('dbconfig extension loading disabled and verified',flush=True)
               q._engine(source,None,policy['budgets'])
           PYCODE
       - name: Standard-library offline tests
