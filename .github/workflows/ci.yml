@@ -48,15 +48,8 @@ jobs:
           import unittest
           from run_offline import configure_tempdir
           configure_tempdir()
-          def trace(frame,event,arg):
-              if frame.f_code.co_name!='materialize_runtime':return None
-              if event=='exception':
-                  print('generated materialization diagnostic:',frame.f_lineno,type(arg[1]).__name__,str(arg[1]),flush=True)
-              return trace
-          sys.settrace(trace)
           names=['test_ci_environment','test_quarantine','test_materialize_multiroot.MultiRoot.test_old_unique_tree_quarantine_no_merge_and_exact_link_vector','test_s06_projection_chain.ProjectionChain.test_final_quarantine_mints_new_actual_root_proof']
           result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromNames(names))
-          sys.settrace(None)
           raise SystemExit(not result.wasSuccessful())
           PYCODE
       - name: Standard-library offline tests
