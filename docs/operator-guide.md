@@ -103,3 +103,43 @@ are fixture APIs, not a live migration controller or permission to stop/start a
 host. Source-level fixture tests do not certify an installed distribution or live
 migration. Private adapters must use a newly pinned installed distribution for
 release validation; the previous wheel cannot contain these new modules.
+
+## Two-host handoff / 双机交接
+
+在新机的私有目录里运行。只用自己核验过的本地清单，不要填入密码、令牌或会话内容。
+本例选择固定镜像，不追平后续增量。如果不能接受这段数据差异，请停止并另做同步方案。
+工具只检查本机路径、挂载点、两个摘要字符串及操作人填写的状态，不计算镜像哈希、
+探测远端或授予启动权限。每一步都要重新取证；不要复用上一步的结果。
+
+Run inside a private directory on the target. Use only trusted inputs, never credentials.
+This recipe freezes one verified image; later changes are excluded. Stop if you need a delta.
+Only local paths, mount points, digest equality and operator assertions are checked.
+This does not hash images, probe hosts, authorize launch or replace the existing safety gates.
+Refresh observations for each phase.
+
+```sh
+umask 077
+python -I -m trasporto check-handoff --example > handoff.json
+python -I -m trasporto check-handoff --phase prepare --evidence "$PWD/handoff.json" --json
+```
+
+模板默认不通过（退出码 2）。根据现场证据编辑文件，逐步替换阶段名。
+The blank template deliberately fails (exit 2). Edit it from observations and replace the phase in order.
+Indexes in blockers start at zero. Exit 0 only covers the selected phase.
+
+1. **prepare** — 保持新机停写。分别核验源镜像和新机收到的镜像，将同一归档两端的
+   SHA-256 小写值填入两个摘要字段。逐条检查定时任务的工作目录、可执行文件、授权和回退演练。
+   在 required_paths 填入非空的绝对物理路径列表，在 mounts 填入所需挂载根（无需挂载才留空）。
+   核实实际卷身份。对缺失项先排查空格、括号、旧路径和已退役文件；未查清前不要标记已解决。
+   Keep the target off. Independently verify the original and received archive; enter both lowercase SHA-256 values.
+   Check scheduled paths, executables, authorizations and rollback rehearsal. Supply nonempty absolute physical
+   required_paths and all required mount roots (empty only if none). Verify volume identity separately.
+   Reconcile quoting, renamed paths and documented deletions before declaring loss.
+2. **switch** — 两端都应停写，核对旧机的自动重启和调度已禁用，确认没有旧写入者再按现场规程启动新机。
+   Stop both writers. Fence old restart paths and schedules; independently verify quiescence before authorized startup.
+3. **accept** — 旧机保持停写，新机运行。分别检查 GitHub 私有资源读取、浏览器登录、
+   Telegram 实际双向消息和备份回读。失败时先停新机并隔离其写入，保留新数据，核对差异并获准后才恢复旧机。
+   Keep the source fenced. Verify target GitHub access, browser login, a real Telegram round trip and backup readback.
+   On failure fence the target first, preserve its changes and reconcile before authorized source recovery.
+4. **retire** — 移除临时启动器，走正常入口重启并重做验收，按保留策略保存回退镜像。
+   Remove temporary startup helpers, restart normally and repeat acceptance. Retain recovery media per policy.

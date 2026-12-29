@@ -1,8 +1,7 @@
 # Local candidate and publication procedure
 
 Implementation, acceptance, local packaging and public upload are separate states.
-This checkout is an unverified development candidate. No release asset or remote
-repository is claimed to exist. Do not publish private execution receipts.
+A checkout alone does not prove public availability. Verify remote artifacts. Do not publish private execution receipts.
 
 ## Candidate inputs
 

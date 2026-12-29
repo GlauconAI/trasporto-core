@@ -6,7 +6,7 @@ import json
 import sqlite3
 import sys
 from pathlib import Path
-from . import __version__
+from . import __version__, readiness
 from .integrity import SafeError,canonical,digest,exclusive_json,fresh_directory,read_json,safe_path
 from .profiles import validate_profile,discover_agents
 from .plans import make_plan,verify_plan,write_plan
@@ -22,6 +22,11 @@ def _parser():
     commands=parser.add_subparsers(dest='command',required=True)
     def add(name,help):
         p=commands.add_parser(name,help=help,description=help);p.add_argument('--json',action='store_true',default=argparse.SUPPRESS);return p
+    p=add('check-handoff','offline two-host evidence review only; not launch authorization')
+    group=p.add_mutually_exclusive_group(required=True)
+    group.add_argument('--example',action='store_true')
+    group.add_argument('--evidence')
+    p.add_argument('--phase',choices=readiness.PHASES)
     add('version','show alpha version')
     add('authority-demo','fixed in-memory synthetic read-only authority verification; no inputs or execution')
     p=add('validate-profile','validate explicit private deployment JSON');p.add_argument('--profile',required=True)
@@ -146,6 +151,13 @@ def main(argv=None):
     parser=_parser();args=parser.parse_args(argv)
     try:
         if args.command=='version':report={'version':__version__,'status':'offline-alpha'}
+        elif args.command=='check-handoff':
+            if args.example:
+                if args.phase: raise SafeError('example takes no phase')
+                print(canonical(readiness.example()).decode())
+                return 0
+            if not args.phase: raise SafeError('phase required')
+            report=readiness.review(read_json(args.evidence,max_bytes=262144),args.phase)
         elif args.command=='validate-profile':
             profile=validate_profile(read_json(args.profile));report={'valid':True,'schema':profile['schema'],'resources':len(profile['resources'])}
         elif args.command=='plan':

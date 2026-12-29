@@ -8,7 +8,7 @@ Trasporto 是面向 **OpenClaw 跨机器迁移**的 Python 工具库，提供迁
 
 项目将通用迁移逻辑与具体部署分离：公共核心处理数据和校验流程，机器路径、账号凭据及部署策略由外部配置和适配层管理。运行时仅依赖 Python 标准库，无需 LLM，也不限定 Agent 数量。
 
-已发布版本为实验性 Alpha **`v0.1.0a10`**；主分支正在开发 `0.1.0a11`，后续修复尚未打包发布。已验证范围为隔离生成数据的捕获、恢复、文件落地与验收流程；真实双机迁移仍需部署级适配和现场验收。
+实验性 Alpha **`v0.1.0a11`** 新增 [双机交接检查](docs/operator-guide.md#two-host-handoff--双机交接)（`check-handoff`），只读核对现场证据，不会自动切换主机。已验证范围为隔离生成数据的捕获、恢复、文件落地与验收流程；真实双机迁移仍需部署级适配和现场验收。
 
 ### 主要功能
 
@@ -25,12 +25,12 @@ Trasporto 是面向 **OpenClaw 跨机器迁移**的 Python 工具库，提供迁
 
 ### 1. 安装
 
-从 [Releases](https://github.com/GlauconAI/trasporto-core/releases/tag/v0.1.0a10) 下载 `.whl` 安装包和 `SHA256SUMS`。按校验文件核对下载包的 SHA-256，然后在安装包所在目录执行：
+从 [Releases](https://github.com/GlauconAI/trasporto-core/releases/tag/v0.1.0a11) 下载 `.whl` 安装包和 `SHA256SUMS`。按校验文件核对下载包的 SHA-256，然后在安装包所在目录执行：
 
 ```sh
 python3 -m venv trasporto-env
 source trasporto-env/bin/activate
-python -m pip install --no-index --no-deps ./trasporto_core-0.1.0a10-py3-none-any.whl
+python -m pip install --no-index --no-deps ./trasporto_core-0.1.0a11-py3-none-any.whl
 trasporto version --json
 ```
 
@@ -85,7 +85,7 @@ Trasporto is a Python library for **cross-machine OpenClaw migration**, providin
 
 The project separates reusable migration logic from deployment-specific configuration. The public core handles data and verification; external configuration and adapters manage machine paths, credentials, and deployment policies. The runtime uses only the Python standard library, requires no LLM, and imposes no fixed agent count.
 
-The published release, **`v0.1.0a10`**, is an experimental alpha. The main branch is developing `0.1.0a11`; subsequent fixes have not yet been packaged for release. Validation covers capture, restore, file materialization, and acceptance workflows using isolated generated data. Real two-host migration requires deployment-specific integration and field acceptance.
+Experimental alpha **`v0.1.0a11`** adds [two-host review](docs/operator-guide.md#two-host-handoff--双机交接) via `check-handoff`. It checks operator evidence without switching hosts. Validation covers capture, restore, file materialization, and acceptance workflows using isolated generated data. Real two-host migration requires deployment-specific integration and field acceptance.
 
 ### Features
 
@@ -102,12 +102,12 @@ Requirements: **Python 3.11+ on Linux or Python 3.13+ on macOS**, with a local f
 
 ### 1. Installation
 
-Download the `.whl` package and `SHA256SUMS` from [Releases](https://github.com/GlauconAI/trasporto-core/releases/tag/v0.1.0a10). Check the package's SHA-256 against the checksum file, then run these commands from the download directory:
+Download the `.whl` package and `SHA256SUMS` from [Releases](https://github.com/GlauconAI/trasporto-core/releases/tag/v0.1.0a11). Check the package's SHA-256 against the checksum file, then run these commands from the download directory:
 
 ```sh
 python3 -m venv trasporto-env
 source trasporto-env/bin/activate
-python -m pip install --no-index --no-deps ./trasporto_core-0.1.0a10-py3-none-any.whl
+python -m pip install --no-index --no-deps ./trasporto_core-0.1.0a11-py3-none-any.whl
 trasporto version --json
 ```
 

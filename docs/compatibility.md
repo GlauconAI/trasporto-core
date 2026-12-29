@@ -1,6 +1,6 @@
 # Compatibility and candidate status
 
-This checkout contains development changes, not an accepted or published release.
+Consult the signed-off release assets for release status, not the branch name.
 New candidates use a distinct distribution version and artifact digest; the current
 candidate is 0.1.0a11. Do not identify changed source with the digest of a previously
 built wheel. Version numbering does not imply acceptance or publication.
@@ -62,7 +62,7 @@ immutable a10 artifacts or imply compatibility with untested OpenClaw releases.
 
 ## Unreleased CI portability fixes
 
-The development tree is `0.1.0a11`; immutable a10 downloads do not contain
+The source version is `0.1.0a11`; immutable a10 downloads do not contain
 these subsequent changes. Pipe endpoint identity now includes the descriptor's
 read/write access mode, because Linux may give both pipe ends identical stat
 metadata. The check rejects a same-inode wrong-direction replacement before I/O.
