@@ -7,7 +7,7 @@ from trasporto.integrity import SafeError,digest
 from s06_fixtures import materialization_fixture,materialization_controls,materialization_backend
 class ActualLinks(unittest.TestCase):
  def fixture(self,root,target_count=True):
-  f=materialization_fixture(root,external_links=target_count,root_count=1);c=materialization_controls(f);b=materialization_backend(f,c);return f,c,b
+  f=materialization_fixture(root,external_links=target_count,root_count=1,total_seconds=180);c=materialization_controls(f);b=materialization_backend(f,c);return f,c,b
  def call(self,c,b):return m.materialize_runtime(c.plan,trusted_plan_digest=digest(c.plan),evidence=c.evidence,authorization=c.grant,backend=b)
  def test_selected_target_disappearing_at_actual_readback_or_receipt_refuses(self):
   for phase in ('readback-before','receipt-before','receipt-after'):
@@ -34,10 +34,15 @@ class ActualLinks(unittest.TestCase):
  def test_actual_internal_link_vector_changed_after_readback_refuses(self):
   with tempfile.TemporaryDirectory() as t:
    f,c,b=self.fixture(Path(t));final=next(Path(r['final_root']['path']) for r in f.publications if r['root_id']=='links')
+   hit=[]
    def fault(root,phase):
-    if phase=='receipt-after':(final/'refs/relative').unlink();(final/'refs/relative').symlink_to('missing')
+    if phase=='receipt-after':
+     (final/'refs/relative').unlink()
+     (final/'refs/relative').symlink_to('missing')
+     hit.append(phase)
    b.fault=fault
-   with self.assertRaisesRegex(SafeError,'publication-unknown'):self.call(c,b)
+   with self.assertRaisesRegex(SafeError,'publication-unknown') as caught:self.call(c,b)
+   self.assertEqual(hit,['receipt-after'],str(caught.exception))
    self.assertFalse((b.journal_root/'receipt.json').exists());self.assertEqual(os.readlink(final/'refs/relative'),'missing')
  def test_success_binds_fresh_selected_targets_and_complete_link_vector(self):
   with tempfile.TemporaryDirectory() as t:
