@@ -46,10 +46,10 @@ class MultiRoot(unittest.TestCase):
   for rid in ('state','root1'):
    for phase in phases:
     with self.subTest(root=rid,phase=phase),tempfile.TemporaryDirectory() as t:
-     f,c,b=self.case(Path(t),2,True);hit=[]
+     f,c,b=self.case(Path(t),2,True,total_seconds=180);hit=[]
      def fault(root,current):
       if current==phase and b.active_root==rid:hit.append(current);raise SafeError('injected-fixed-boundary')
      b.fault=fault
-     with self.assertRaises(SafeError):self.run_case(c,b)
-     self.assertTrue(hit);self.assertFalse((b.journal_root/'receipt.json').exists())
+     with self.assertRaises(SafeError) as caught:self.run_case(c,b)
+     self.assertTrue(hit, str(caught.exception));self.assertFalse((b.journal_root/'receipt.json').exists())
      for sr in f.machine_profile['source_roots']:self.assertTrue((Path(sr['path'])/'memory.txt').is_file())
