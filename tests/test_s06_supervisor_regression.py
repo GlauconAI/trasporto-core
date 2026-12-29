@@ -36,11 +36,19 @@ class SupervisorRegression(unittest.TestCase):
   process.assert_not_called()
   with tempfile.TemporaryDirectory() as t,patch.object(cb.subprocess,'run',side_effect=subprocess.TimeoutExpired('ps',.01)),self.assertRaises(subprocess.TimeoutExpired):cb.inspect_process_budget(123,self.budgets(),Path(t),deadline=time.monotonic()+1)
  def test_real_group_descendant_rss_and_retained_exit(self):
-  program='import subprocess,sys,time,os; x=bytearray(24*1024*1024); p=subprocess.Popen([sys.executable,"-I","-B","-c","import time; x=bytearray(24*1024*1024);time.sleep(5)"]);print(p.pid,flush=True);time.sleep(5)'
+  # Report readiness from the descendant only after both buffers are resident.
+  child="import time; x=b'x'*(24*1024*1024); print('ready',flush=True); time.sleep(10)"
+  program=f"""import subprocess,sys
+x=b'x'*(24*1024*1024)
+subprocess.run([sys.executable,"-I","-B","-c",{child!r}],timeout=15,check=True)
+"""
   with tempfile.TemporaryDirectory() as t:
    p=subprocess.Popen([sys.executable,'-I','-B','-c',program],start_new_session=True,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL);owner=_RetainedChild(p)
    try:
-    self.assertTrue(p.stdout.readline().strip());time.sleep(.05);b=self.budgets();rss=cb.inspect_process_budget(p.pid,b,Path(t),deadline=time.monotonic()+1);self.assertGreater(rss,48*1024*1024);self.assertTrue(__import__('trasporto.transport',fromlist=['_group_has_live_members'])._group_has_live_members(p.pid,_ownership=owner));b['max_memory_bytes']=32*1024*1024
+    import select
+    self.assertTrue(select.select([p.stdout],[],[],5)[0], 'descendant readiness timed out')
+    self.assertEqual(p.stdout.readline().strip(),b'ready')
+    b=self.budgets();rss=cb.inspect_process_budget(p.pid,b,Path(t),deadline=time.monotonic()+1);self.assertGreater(rss,48*1024*1024);self.assertTrue(__import__('trasporto.transport',fromlist=['_group_has_live_members'])._group_has_live_members(p.pid,_ownership=owner));b['max_memory_bytes']=32*1024*1024
     with self.assertRaisesRegex(SafeError,'budget-exceeded'):cb.inspect_process_budget(p.pid,b,Path(t),deadline=time.monotonic()+1)
    finally:_stop_owned_process(p,ownership=owner)
    self.assertIsNotNone(p.returncode)
